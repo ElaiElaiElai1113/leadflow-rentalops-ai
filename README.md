@@ -1,4 +1,4 @@
-# LeadFlow AI + RentalOps AI
+# LeadFlow + RentalOps
 
 A renter searches fictional Davao listings in RentalOps and confirms interest. The LeadFlow leasing desk tracks the request, assigns an agent, prepares a reply and reserves a viewing. This is a single-user demo for Windows x64. Use synthetic contacts only.
 
@@ -31,6 +31,20 @@ In a second terminal, optionally run `.\.venv\Scripts\python.exe demo.py` once t
 
 Use Ctrl+C to stop the foreground server, or `.\Stop-RentalOps.ps1` for this checkout's hidden preview. Run `docker compose down` to stop the dedicated workflow container. Rebuild after UI edits. Restart Python after backend changes.
 
+## From Won to a move-in
+
+[Watch the 44-second integration demo](https://portfolio-inky-eight-48.vercel.app/projects/leadflow-onboardnow) · [OnboardNow source](https://github.com/ElaiElaiElai1113/onboardnow)
+
+Start the paired OnboardNow checkout with its local launcher and cloud adapters off. Its operator service listens on port 8260. On Windows you can run `./.venv/Scripts/python.exe start_flows.py` in a separate terminal in place of Docker. It uses the n8n 2.50.16 installation in `.local/runtime` or an adjacent `../OnboardNow/.local/runtime`. Each app keeps its own workflow database and ports. Wait for LeadFlow n8n on 5689, then start `start.py`.
+
+1. Open [Pipeline](http://127.0.0.1:8193/leadflow#Pipeline). Pick an assigned inquiry for an available home. Choose **Won** and confirm. This locks the stage, removes any viewing and clears follow-ups. **Closed** stays separate. The demo does not sign a lease or change property inventory.
+2. Select **Open OnboardNow**. The leasing desk carries over the tenant, property, contact address, owner and conversion date. The tenant link is in [Mailpit](http://127.0.0.1:8127) and the operator page. Use only fictional data.
+3. Fill out the tenant portal, upload a sample text file and confirm both arrangements. Review and approve the plan as the operator. Verify both confirmations and finish the tasks. After calendar sync, complete the handoff. The LeadFlow detail page refreshes progress automatically.
+
+The stage and outgoing job commit together. The worker checks the n8n result before POSTing to a fixed loopback endpoint. OnboardNow uses the lead reference to create one project and one invitation job in a transaction. Duplicate deliveries reuse the project. Conflicting data is rejected. If OnboardNow is down, restore it and choose **Retry onboarding** after three failed attempts. Retry invitation failures inside OnboardNow. A progress outage does not recreate the project.
+
+Run `node tests/onboarding.mjs` with both apps running to check the journey. The test uses a fresh fictional contact and property combination and leaves the completed case for inspection.
+
 ## How it works
 
 - React and TypeScript use the same FastAPI server. The chat uses llama.cpp on 127.0.0.1:8194 with Qwen2.5 1.5B Instruct to route free text. Property data, availability, price and lease terms come from PostgreSQL. Suggestions in chat do not reserve slots.
@@ -41,7 +55,7 @@ Use Ctrl+C to stop the foreground server, or `.\Stop-RentalOps.ps1` for this che
 
 ## Importable n8n workflows
 
-The pinned image runs locally on 127.0.0.1:5689. At startup it imports and activates the eight JSON files in [workflows](workflows) inside a temporary n8n database. The editor is disabled for this demo. Execution receipts and business state live in PostgreSQL on 127.0.0.1:56743. Keep everything on loopback. There is no production authentication.
+The pinned image runs locally on 127.0.0.1:5689. At startup it imports and activates the nine JSON files in [workflows](workflows) inside a temporary n8n database. The editor is disabled for this demo. Execution receipts and business state live in PostgreSQL on 127.0.0.1:56743. Keep everything on loopback. There is no production authentication.
 
 | Workflow | Trigger and result |
 |---|---|
@@ -53,6 +67,7 @@ The pinned image runs locally on 127.0.0.1:5689. At startup it imports and activ
 | Reminder | Unanswered approved preview after 24 hours → review task |
 | Report | First worker check of the day in Manila, or manual request → activity snapshot |
 | Recovery | Exhausted retries → incident notification |
+| Onboarding | Explicit Won transition → validate move-in details → OnboardNow portal and local invitation |
 
 The worker owns scheduling and effects. Each n8n webhook receives an event ID and data, computes its result and returns an execution receipt. Regenerate the exports after editing `workflow_exports.py`, then run `docker compose up -d --force-recreate --wait --wait-timeout 240`. If Docker was offline, restore the container and replay failed jobs.
 

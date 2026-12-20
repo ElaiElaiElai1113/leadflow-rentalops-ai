@@ -1,0 +1,54 @@
+{
+  "id": "LF09onboarding",
+  "name": "LeadFlow 9 · Start tenant onboarding",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "a702cf61-2f15-540c-8723-bf247c22c1c2",
+      "name": "Receive onboarding",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4eaea8ba-f423-5c40-87b8-bdbc66fbacc1",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-onboarding",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "6d7c04fa-cdc0-50d2-a26a-35afe7f7e09f",
+      "name": "Start tenant onboarding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nif (d.stage!=='Won' || !d.agent || !d.won_on) throw Error('Expected a Won lead');\nreturn {handoff:{reference:d.reference,tenant:d.tenant,email:d.email,home:d.name,agent:d.agent,start:d.won_on,stage:d.stage}};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive onboarding": {
+      "main": [
+        [
+          {
+            "node": "Start tenant onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

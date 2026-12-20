@@ -70,7 +70,7 @@ h1{font-size:95px;letter-spacing:-.065em;margin:28px 0 14px}h1 em{font-style:nor
 .node b:not(:last-child):after{content:"";position:absolute;left:45px;top:100%;height:50px;width:2px;background:#b9a6ff}
 .node span{color:#cebdff;margin-right:26px}
 </style><iframe title="Local application" src="/"></iframe><footer><div id="tag"></div><div id="label"></div></footer>
-<article><div><div class="k">RentalOps AI &nbsp; / &nbsp; Local walkthrough</div><h1>LeadFlow <em>AI</em></h1><p>From rental inquiry to booked viewing</p><aside>Elijah De Los Santos &nbsp; · &nbsp; Full-stack development & automation</aside></div>
+<article><div><div class="k">RentalOps &nbsp; / &nbsp; Local walkthrough</div><h1>Lead<em>Flow</em></h1><p>From rental inquiry to booked viewing</p><aside>Elijah De Los Santos &nbsp; · &nbsp; Full-stack development & automation</aside></div>
 <div class="node"><b><span>01</span> RentalOps</b><b><span>02</span> n8n workflows</b><b><span>03</span> Leasing desk</b></div></article>`,
     }),
   );
@@ -192,8 +192,8 @@ h1{font-size:95px;letter-spacing:-.065em;margin:28px 0 14px}h1 em{font-style:nor
     4000,
   );
   await p.locator("article").evaluate((e) => {
-    e.querySelector(".k").textContent = "RentalOps AI  /  LeadFlow AI";
-    e.querySelector("h1").innerHTML = "Eight <em>workflows</em>";
+    e.querySelector(".k").textContent = "RentalOps  /  LeadFlow";
+    e.querySelector("h1").innerHTML = "Nine <em>workflows</em>";
     e.querySelector("p").textContent =
       "React · FastAPI · PostgreSQL · n8n · Qwen";
     e.querySelector("aside").textContent =

@@ -47,6 +47,7 @@ type Case = Lead & {
   synced: string;
   crm_stage: string;
   available: boolean;
+  onboarding_id: string | null;
 };
 type Entry = { id: number; created: string; reference: string };
 type Job = Entry & {
@@ -69,7 +70,7 @@ const pages = {
   Automations: Workflow,
   Outbox: Inbox,
 };
-const stages = ["New", "Contacted", "Viewing", "Application", "Closed"];
+const stages = ["New", "Contacted", "Viewing", "Application", "Won", "Closed"];
 const labels: Record<string, string> = {
   intake: "Inquiry intake",
   crm: "CRM sync",
@@ -79,6 +80,7 @@ const labels: Record<string, string> = {
   reminder: "Unanswered inquiry",
   report: "Daily report",
   recovery: "Failure alert",
+  onboarding: "Tenant onboarding",
 };
 const stamp = (s: string) =>
   new Date(s).toLocaleString("en-GB", {
@@ -143,6 +145,109 @@ async function read(path = "", body?: unknown) {
   }
   return r.json();
 }
+type Status = {
+  offline?: boolean;
+  phase: string;
+  invite: string;
+  completed: number;
+  total: number;
+  pending: number;
+};
+function MoveIn({
+  lead,
+  job,
+  retry,
+  busy,
+}: {
+  lead: Case;
+  job?: Job;
+  retry: () => void;
+  busy: boolean;
+}) {
+  const [status, set] = useState<Status | null>();
+  const project = lead.onboarding_id;
+  useEffect(() => {
+    if (!project) return;
+    let alive = true;
+    let timer: number;
+    async function poll() {
+      const value = await read("/onboarding/" + lead.reference).catch(
+        () => null,
+      );
+      if (alive) {
+        set(value);
+        timer = window.setTimeout(poll, 3000);
+      }
+    }
+    void poll();
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [project, lead.reference]);
+  const phases: Record<string, string> = {
+    Intake: "Waiting for tenant",
+    Planning: "Preparing move-in plan",
+    Review: "Plan ready for approval",
+    Setup: "Setting up checklist",
+    Active: "Move-in in progress",
+    Ready: "Ready for move-in",
+  };
+  const failed = !project && job?.state === "failed";
+  const offline = status === null || status?.offline;
+  return (
+    <section className="lfPanel lfMove">
+      <div role="status">
+        <small>ONBOARDNOW · TENANT MOVE-IN</small>
+        <h2>
+          {failed
+            ? "Onboarding needs a retry"
+            : !project
+              ? "Starting onboarding…"
+              : offline
+                ? "Progress unavailable"
+                : status
+                  ? phases[status.phase] || status.phase
+                  : "Checking move-in progress…"}
+        </h2>
+        <p>
+          {failed
+            ? "Check OnboardNow and n8n, then retry. The lead stays Won."
+            : !project
+              ? "Creating a tenant portal and queuing the invitation."
+              : offline
+                ? "Check the local OnboardNow service. Reconnecting automatically."
+                : status &&
+                  [
+                    status.invite === "done"
+                      ? "Invite captured in Mailpit"
+                      : status.invite === "failed"
+                        ? "Retry the invite in OnboardNow"
+                        : "Invitation pending",
+                    status.completed + " of " + status.total + " tasks done",
+                    status.pending
+                      ? status.pending + " tenant items left"
+                      : "Tenant items submitted",
+                  ].join(" · ")}
+        </p>
+      </div>
+      {failed && (
+        <button disabled={busy} onClick={retry}>
+          Retry onboarding
+        </button>
+      )}
+      {project && (
+        <a
+          href={"http://127.0.0.1:8260/#" + project}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open OnboardNow <ArrowUpRight />
+        </a>
+      )}
+    </section>
+  );
+}
 export function Desk() {
   const [page, setPage] = useState(route),
     [data, setData] = useState<Data>(),
@@ -171,7 +276,7 @@ export function Desk() {
     }
   }
   useEffect(() => {
-    document.title = "LeadFlow AI · Leasing desk";
+    document.title = "LeadFlow · Leasing desk";
     const go = () => {
       setPage(route());
       setFilter("All");
@@ -194,6 +299,9 @@ export function Desk() {
   }, [feedback]);
   const { leads = [], jobs = [], activity = [], messages = [] } = data || {};
   const lead = leads.find((l) => l.reference === page);
+  const conversion = jobs.find(
+    (j) => j.reference === page && j.kind === "onboarding",
+  );
   const appointments = leads
     .filter((l) => l.slot)
     .sort((a, b) => a.slot.localeCompare(b.slot));
@@ -201,7 +309,12 @@ export function Desk() {
     let alive = true;
     setSlots([]);
     setSlotError(false);
-    if (lead?.agent && !lead.slot && lead.stage !== "Closed")
+    if (
+      lead?.agent &&
+      !lead.slot &&
+      lead.stage !== "Closed" &&
+      lead.stage !== "Won"
+    )
       read("/slots/" + page)
         .then((x) => {
           if (alive) setSlots(x);
@@ -233,7 +346,26 @@ export function Desk() {
     }
   }
   function change(l: Case, stage: string) {
-    if (stage === l.stage) return;
+    if (stage === l.stage || l.stage === "Won") return;
+    if (stage === "Won") {
+      if (!l.available) {
+        setFeedback("This property is unavailable.");
+        return;
+      }
+      if (
+        !window.confirm(
+          "Mark " +
+            l.tenant +
+            " as Won? This locks the stage, " +
+            (l.slot ? "removes the viewing, " : "") +
+            "starts move-in onboarding and sends a sample invitation to Mailpit.",
+        )
+      )
+        return;
+      void act("stage", l.reference, { stage });
+      location.hash = l.reference;
+      return;
+    }
     if (stage === "Viewing") {
       location.hash = l.reference;
       setFeedback("Choose a time to reserve a viewing.");
@@ -312,13 +444,19 @@ export function Desk() {
   );
   const stageControl = (l: Case) => (
     <select
-      disabled={busy || !l.agent}
+      disabled={busy || !l.agent || l.stage === "Won"}
       value={l.stage}
       aria-label={"Stage for " + l.tenant}
       onChange={(e) => change(l, e.target.value)}
     >
       {stages.map((x) => (
-        <option disabled={x === "New" && !!(l.approved || l.replied)} key={x}>
+        <option
+          disabled={
+            (x === "Won" && !l.available) ||
+            (x === "New" && !!(l.approved || l.replied))
+          }
+          key={x}
+        >
           {x}
         </option>
       ))}
@@ -381,7 +519,7 @@ export function Desk() {
           <i>
             <Layers3 />
           </i>
-          LeadFlow <span>AI</span>
+          LeadFlow
         </a>
         <small>Workspace</small>
         <div className="lfNav">
@@ -599,7 +737,7 @@ export function Desk() {
                       <div
                         key={l.reference}
                         className="lfTicket"
-                        draggable={!!l.agent}
+                        draggable={!!l.agent && l.stage !== "Won"}
                         onDragStart={(e) =>
                           e.dataTransfer.setData("text/plain", l.reference)
                         }
@@ -678,7 +816,7 @@ export function Desk() {
                     Local n8n
                   </h2>
                   <p>
-                    Eight workflows process synthetic data. Expand any run for
+                    Nine workflows process synthetic data. Expand any run for
                     its execution receipt.
                   </p>
                   <button onClick={() => act("report")} disabled={busy}>
@@ -717,6 +855,17 @@ export function Desk() {
         ) : lead ? (
           <div className="lfGrid lfDetail">
             <div className="lfStack">
+              {lead.stage === "Won" && (
+                <MoveIn
+                  key={page}
+                  lead={lead}
+                  job={conversion}
+                  busy={busy}
+                  retry={() =>
+                    void act("replay", page, { job: conversion?.id })
+                  }
+                />
+              )}
               <section className="lfPanel">
                 <div className="lfHome">
                   <Photo l={lead} />
@@ -751,49 +900,54 @@ export function Desk() {
                   <small>{lead.model}</small>
                 </div>
               </section>
-              <section className="lfPanel">
-                <h2>
-                  <Mail />
-                  Follow-up {lead.approved && <Badge value="Approved" />}
-                </h2>
-                {lead.reminder && <p className="lfWarn">{lead.reminder}</p>}
-                <p className="lfLetter">
-                  {lead.draft || "Waiting for the draft workflow…"}
-                </p>
-                <div className="lfInline">
-                  {lead.stage === "New" && !lead.replied && (
-                    <button
-                      disabled={busy || !lead.draft}
-                      className="lfPrimary"
-                      onClick={() => act("approve", page)}
-                    >
-                      <Check />
-                      Approve preview
-                    </button>
-                  )}
-                  {lead.due && !lead.reminder && (
-                    <button
-                      disabled={busy}
-                      onClick={() => act("overdue", page)}
-                    >
-                      Simulate overdue
-                    </button>
-                  )}
-                  {!lead.replied && lead.stage === "Contacted" && (
-                    <button disabled={busy} onClick={() => act("reply", page)}>
-                      Log reply
-                    </button>
-                  )}
-                  <small>
-                    {lead.replied
-                      ? "Reply logged · reminders stopped"
-                      : lead.approved
-                        ? "Saved to local outbox · nothing sent"
-                        : "Local preview only"}
-                  </small>
-                </div>
-              </section>
-              {lead.stage !== "Closed" && (
+              {lead.stage !== "Won" && (
+                <section className="lfPanel">
+                  <h2>
+                    <Mail />
+                    Follow-up {lead.approved && <Badge value="Approved" />}
+                  </h2>
+                  {lead.reminder && <p className="lfWarn">{lead.reminder}</p>}
+                  <p className="lfLetter">
+                    {lead.draft || "Waiting for the draft workflow…"}
+                  </p>
+                  <div className="lfInline">
+                    {lead.stage === "New" && !lead.replied && (
+                      <button
+                        disabled={busy || !lead.draft}
+                        className="lfPrimary"
+                        onClick={() => act("approve", page)}
+                      >
+                        <Check />
+                        Approve preview
+                      </button>
+                    )}
+                    {lead.due && !lead.reminder && (
+                      <button
+                        disabled={busy}
+                        onClick={() => act("overdue", page)}
+                      >
+                        Simulate overdue
+                      </button>
+                    )}
+                    {!lead.replied && lead.stage === "Contacted" && (
+                      <button
+                        disabled={busy}
+                        onClick={() => act("reply", page)}
+                      >
+                        Log reply
+                      </button>
+                    )}
+                    <small>
+                      {lead.replied
+                        ? "Reply logged · reminders stopped"
+                        : lead.approved
+                          ? "Saved to local outbox · nothing sent"
+                          : "Local preview only"}
+                    </small>
+                  </div>
+                </section>
+              )}
+              {lead.stage !== "Closed" && lead.stage !== "Won" && (
                 <section className="lfPanel">
                   <h2>
                     <CalendarPlus />

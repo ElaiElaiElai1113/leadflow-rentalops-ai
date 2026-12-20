@@ -141,7 +141,9 @@ try {
     console.log(width, "six workspace views passed");
   }
   await link("Pipeline").click();
-  const item = p.locator(".lfTicket").filter({ hasText: "Kai Lee" });
+  const item = p
+    .locator(".lfTicket")
+    .filter({ has: p.locator('a[href="#' + ref + '"]') });
   p.on("dialog", (d) => d.accept());
   await item.dragTo(
     p
@@ -151,7 +153,7 @@ try {
   await until(
     (d) => d.leads.find((l) => l.reference === ref)?.stage === "Application",
   );
-  await p.getByLabel("Stage for Kai Lee").selectOption("Contacted");
+  await item.getByLabel("Stage for Kai Lee").selectOption("Contacted");
   await until(
     (d) => d.leads.find((l) => l.reference === ref)?.crm_stage === "Contacted",
   );

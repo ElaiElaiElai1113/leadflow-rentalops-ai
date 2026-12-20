@@ -1,4 +1,4 @@
-"""Durable dispatch. External computation is read-only, all effects commit with the job."""
+"""Durable dispatch. OnboardNow reconciles external writes by lead reference."""
 
 import json
 import logging
@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from psycopg.types.json import Jsonb
 
-from . import agent, db
+from . import agent, db, onboarding
 from .intake import enqueue, record
 
 TZ = ZoneInfo("Asia/Manila")
@@ -22,8 +22,9 @@ KINDS = (
     "reminder",
     "report",
     "recovery",
+    "onboarding",
 )
-VIEW = """select l.*,c.preferences,c.request,c.stage,c.agent,c.summary,c.model,c.draft,
+VIEW = """select l.*,c.won_on,c.onboarding_id,c.preferences,c.request,c.stage,c.agent,c.summary,c.model,c.draft,
 c.approved,c.replied,c.due,c.reminder,c.updated,h.name,h.area,h.rent,h.notes,h.lease,h.available,
 v.slot,v.title,v.booking_id,d.synced,d.stage as crm_stage
 from lf.cases c join rentalops.leads l using(reference) join rentalops.homes h on h.id=l.home_id
@@ -72,6 +73,19 @@ def prepare(c, job):
             (int(job["dedup"].split("-")[1]),),
         ).fetchone()
     data = one(c, ref)
+    if kind == "onboarding":
+        return {
+            k: data[k]
+            for k in (
+                "reference",
+                "tenant",
+                "email",
+                "name",
+                "agent",
+                "stage",
+                "won_on",
+            )
+        }
     if kind == "calendar" and (
         not data["slot"]
         or data["title"] is not None
@@ -82,7 +96,7 @@ def prepare(c, job):
         counts = {
             r["agent"]: r["n"]
             for r in c.execute(
-                "select agent,count(*) n from lf.cases where agent is not null and stage!='Closed' group by agent"
+                "select agent,count(*) n from lf.cases where agent is not null and stage not in ('Closed','Won') group by agent"
             )
         }
         data["loads"] = {a: counts.get(a, 0) for a in TEAM}
@@ -197,7 +211,13 @@ def notify(c, ref, channel, recipient, body):
 def apply(c, job, out):
     ref, kind = job["reference"], job["kind"]
     r = one(c, ref, True) if ref else None
-    if kind == "intake":
+    if kind == "onboarding":
+        c.execute(
+            "update lf.cases set onboarding_id=%s,updated=now() where reference=%s",
+            (out["project"], ref),
+        )
+        record(c, ref, "Tenant portal created in OnboardNow")
+    elif kind == "intake":
         c.execute(
             "update lf.cases set summary=%s,model=%s where reference=%s",
             (out["summary"], out["model"], ref),
@@ -313,6 +333,8 @@ def step():
         with db.connect() as c:
             data = prepare(c, job)
         out = run_flow(job, data) if data is not None else {"cancelled": True}
+        if job["kind"] == "onboarding":
+            out = onboarding.deliver(data, out)
         with db.connect() as c:
             active = c.execute(
                 "select id from lf.jobs where id=%s and attempts=%s and state='running' for update",

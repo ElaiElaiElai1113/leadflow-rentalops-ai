@@ -61,6 +61,12 @@ return {report:total+' inquiries · '+d.today+' new today · '+d.upcoming+' upco
         """
 return {notice:'Run #'+d.id+' · '+d.kind+' needs attention after '+d.attempts+' attempts. Check the connection and replay.'};""",
     ),
+    "onboarding": (
+        "Start tenant onboarding",
+        """
+if (d.stage!=='Won' || !d.agent || !d.won_on) throw Error('Expected a Won lead');
+return {handoff:{reference:d.reference,tenant:d.tenant,email:d.email,home:d.name,agent:d.agent,start:d.won_on,stage:d.stage}};""",
+    ),
 }
 
 

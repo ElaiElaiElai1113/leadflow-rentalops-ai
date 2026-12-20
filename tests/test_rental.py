@@ -269,10 +269,16 @@ def test_workflow_contracts():
         "summary": "The renter requests a viewing.",
     }
     results = {
-        k: flows.run_flow({"kind": k, "id": 77, "simulate": False}, case)
+        k: flows.run_flow(
+            {"kind": k, "id": 77, "simulate": False},
+            {**case, "stage": "Won", "won_on": "2026-12-21"}
+            if k == "onboarding"
+            else case,
+        )
         for k in flows.KINDS
     }
-    assert len({v["execution"] for v in results.values()}) == 8
+    assert len({v["execution"] for v in results.values()}) == 9
+    assert results["onboarding"]["handoff"]["home"] == case["name"]
     assert results["intake"]["summary"]
     assert results["assign"]["agent"] == case["agent"]
     assert "19,500" in results["draft"]["draft"]
@@ -436,3 +442,69 @@ def test_cancel_rebook_and_replay():
         ).fetchall()
         assert (hidden, skipped, len(notices)) == (True, True, 1)
         assert notices[0]["body"].startswith("Current invitation")
+
+
+def test_won_is_terminal_and_replay_safe(monkeypatch):
+    import httpx
+
+    from backend import flows, onboarding
+
+    token = ask("preview", action="lead", contact="EG", selected=1)["proposal"]
+    ref = ask("save", action="confirm", selected=1, proposal=token, contact="EG")[
+        "receipt"
+    ]["reference"]
+
+    def stage(value):
+        return api.post(
+            "/api/flow", json={"reference": ref, "action": "stage", "stage": value}
+        )
+
+    assert stage("Won").status_code == 409
+    with db.connect() as c:
+        c.execute("update lf.cases set agent='Luis Reyes' where reference=%s", (ref,))
+    assert stage("Closed").is_success
+    with db.connect() as c:
+        assert not c.execute(
+            "select id from lf.jobs where kind='onboarding'"
+        ).fetchall()
+    with ThreadPoolExecutor(4) as pool:
+        assert all(r.is_success for r in pool.map(stage, ["Won"] * 4))
+    assert stage("Application").status_code == 409
+    assert api.get("/api/flow/slots/" + ref).json() == []
+    with db.connect() as c:
+        rows = c.execute("select * from lf.jobs where kind='onboarding'").fetchall()
+        assert len(rows) == 1
+        job = rows[0]
+        data = flows.prepare(c, job)
+    out = flows.run_flow(job, data)
+    sent = []
+
+    def send(url, **kwargs):
+        assert url == onboarding.URL
+        sent.append(kwargs["json"])
+        if len(sent) == 1:
+            raise httpx.ReadTimeout("missing receipt")
+        return httpx.Response(
+            200,
+            json={"id": "lf-" + ref.lower(), "reference": ref},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx, "post", send)
+    with pytest.raises(ValueError):
+        onboarding.deliver(data, {**out, "handoff": {}})
+    with pytest.raises(httpx.ReadTimeout):
+        onboarding.deliver(data, out)
+    receipt = onboarding.deliver(data, out)
+    assert sent[0] == sent[1] and "email" not in receipt
+    with db.connect() as c:
+        flows.apply(c, job, receipt)
+        assert flows.one(c, ref)["onboarding_id"] == receipt["project"]
+    monkeypatch.setattr(
+        httpx,
+        "get",
+        lambda *a, **kw: httpx.Response(
+            404, request=httpx.Request("GET", onboarding.URL)
+        ),
+    )
+    assert api.get("/api/flow/onboarding/" + ref).json() == {"offline": True}

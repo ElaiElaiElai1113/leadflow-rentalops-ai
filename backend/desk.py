@@ -7,7 +7,7 @@ import psycopg
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 
-from . import db
+from . import db, onboarding
 from .flows import TZ, VIEW, notify, one
 from .intake import enqueue, record
 
@@ -53,13 +53,26 @@ def overview():
         }
 
 
+@router.get("/onboarding/{ref}")
+def progress(ref: str):
+    with db.connect() as c:
+        r = one(c, ref)
+        if not r or not r["onboarding_id"]:
+            raise HTTPException(404, "No linked project")
+    return onboarding.status(ref, r["onboarding_id"])
+
+
 @router.get("/slots/{ref}")
 def slots(ref: str):
     with db.connect() as c:
         r = one(c, ref)
         if not r:
             raise HTTPException(404, "Unknown inquiry")
-        return choices(c, r) if r["available"] and r["agent"] else []
+        return (
+            choices(c, r)
+            if r["stage"] not in ("Won", "Closed") and r["available"] and r["agent"]
+            else []
+        )
 
 
 class Action(BaseModel):
@@ -76,7 +89,7 @@ class Action(BaseModel):
         "overdue",
     ]
     reference: str | None = None
-    stage: Literal["New", "Contacted", "Application", "Closed"] | None = None
+    stage: Literal["New", "Contacted", "Application", "Closed", "Won"] | None = None
     slot: datetime | None = None
     job: int | None = None
 
@@ -113,6 +126,8 @@ def change(req: Action):
             conflict("Wait for assignment before making changes.")
         if a == "stage" and req.stage == r["stage"]:
             return "Stage unchanged"
+        if r["stage"] == "Won":
+            conflict("This tenant is already in onboarding.")
         if a == "approve":
             if not r["draft"] or r["approved"] or r["stage"] != "New" or r["replied"]:
                 conflict("This draft is no longer pending review.")
@@ -151,6 +166,15 @@ def change(req: Action):
                 req.stage == "New" and (r["approved"] or r["replied"])
             ):
                 conflict("Contact history is retained. Select a later stage.")
+            if req.stage == "Won":
+                if not r["available"]:
+                    conflict("Choose an available property before starting onboarding.")
+                c.execute(
+                    "update lf.cases set won_on=%s where reference=%s",
+                    (datetime.now(TZ).date(), ref),
+                )
+                enqueue(c, ref, "onboarding", dedup="onboard-" + ref)
+                record(c, ref, "OnboardNow move-in queued")
             if r["slot"]:
                 c.execute("delete from lf.calendar where reference=%s", (ref,))
                 record(c, ref, "Viewing removed from calendar")

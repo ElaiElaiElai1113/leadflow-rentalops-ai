@@ -259,7 +259,7 @@ function App() {
         <div className="bar">
           <div className="brand">
             <img src="/mark.svg" alt="" />
-            RentalOps <span>AI</span>
+            RentalOps
           </div>
           <nav>
             {Object.entries(nav).map(([name, Icon]) => (
@@ -335,7 +335,7 @@ function App() {
                     <Bot />
                     <div className="content">
                       <div className="by">
-                        RentalOps AI <time>{t.time}</time>
+                        RentalOps <time>{t.time}</time>
                       </div>
                       {t.error ? (
                         <div className="error" role="alert">
