@@ -1,0 +1,54 @@
+{
+  "id": "LF02crm",
+  "name": "LeadFlow 2 · Match contact and deal",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "e74d4ad9-e9ce-5519-9800-104d1cb0eb42",
+      "name": "Receive crm",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d3cccac3-82b1-5cc5-8c0f-ad68f08acb3f",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-crm",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "90c87306-8897-5c19-b2ee-698cd6dac488",
+      "name": "Match contact and deal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nif(!d.email.endsWith('@example.com')) throw Error('Synthetic contacts only');\nreturn {contact:d.email.toLowerCase(), deal:d.reference, stage:d.stage, agent:d.agent};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive crm": {
+      "main": [
+        [
+          {
+            "node": "Match contact and deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "LF08recovery",
+  "name": "LeadFlow 8 · Escalate failed execution",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "91a26df7-cd9b-5ced-b45f-5e70bf95c6af",
+      "name": "Receive recovery",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "be56242a-5d6a-532b-b309-dc5e495dd62f",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-recovery",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "203d0351-3bf4-59ac-9d35-00541c1de6f4",
+      "name": "Escalate failed execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nreturn {notice:'Run #'+d.id+' · '+d.kind+' needs attention after '+d.attempts+' attempts. Check the connection and replay.'};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive recovery": {
+      "main": [
+        [
+          {
+            "node": "Escalate failed execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

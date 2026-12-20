@@ -1,0 +1,54 @@
+{
+  "id": "LF03assign",
+  "name": "LeadFlow 3 · Route by open workload",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "42dad292-f291-56b2-aac9-179c9968327f",
+      "name": "Receive assign",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8b0d8c93-d850-50d2-8269-2895ecf440f8",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-assign",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "bbefc505-34dd-5573-bf09-b3aebd502da9",
+      "name": "Route by open workload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nconst team = Object.entries(d.loads).sort((a,b)=>a[1]-b[1]);\nconst agent = team[0][0];\nreturn {agent, notice: agent + ' · New inquiry from ' + d.tenant + ' for ' + d.name};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive assign": {
+      "main": [
+        [
+          {
+            "node": "Route by open workload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

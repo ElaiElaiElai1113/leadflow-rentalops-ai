@@ -1,0 +1,54 @@
+{
+  "id": "LF05calendar",
+  "name": "LeadFlow 5 · Format viewing invitation",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "b563cdbf-f62c-592b-ad4f-5114890f856b",
+      "name": "Receive calendar",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c95a45f3-c3f1-5111-8f29-5757d787863c",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-calendar",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "7562f82e-3782-5010-90f0-fefc7d01e2bb",
+      "name": "Format viewing invitation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nif(!d.slot) throw Error('Missing reservation');\nreturn {title:'Viewing · '+d.name+' with '+d.tenant, slot:d.slot};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive calendar": {
+      "main": [
+        [
+          {
+            "node": "Format viewing invitation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

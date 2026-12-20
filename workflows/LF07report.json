@@ -1,0 +1,54 @@
+{
+  "id": "LF07report",
+  "name": "LeadFlow 7 · Compile daily activity",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "8bb5ce64-0494-595b-8ce1-b79fc2235be4",
+      "name": "Receive report",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6e1674e2-61cd-5c06-8518-dfff4d0a50c0",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-report",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "dea30c17-658a-506b-8a7f-ac5e0f49ec19",
+      "name": "Compile daily activity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nconst total=d.stages.reduce((n,row)=>n+row.count,0);\nconst breakdown=d.stages.map(x=>x.stage+' '+x.count).join(' · ');\nreturn {report:total+' inquiries · '+d.today+' new today · '+d.upcoming+' upcoming viewings · '+d.overdue+' overdue'+(breakdown?' — '+breakdown:'')};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive report": {
+      "main": [
+        [
+          {
+            "node": "Compile daily activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

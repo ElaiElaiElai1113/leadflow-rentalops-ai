@@ -1,0 +1,897 @@
+.lfOpen {
+  font-weight: 650;
+  text-decoration: none;
+  color: #5939cd;
+}
+.lfChoose,
+.lfInline,
+.lfPerson,
+.lfRight,
+.lfKicker,
+.lfBadge,
+.lfBrand,
+.lfNav a,
+.lfFoot a,
+.lfBack,
+.lfStatus,
+.lfTools,
+.lfTools label,
+.lfBooking,
+.lfRun,
+.lfRun summary,
+.lfBrief b,
+.lf header,
+.lf h2,
+.lf h2 a,
+.lfHome,
+.lfWarn,
+.lfPrimary,
+.lf h1,
+.lf p:has(svg) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lfChoose,
+.lfInline {
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.lfChoose label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+.lfChoose select,
+.lf select,
+.lf button,
+.lfPrimary,
+.lfTools label {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 9px;
+  background: white;
+  border: 1px solid #dee0e9;
+  min-height: 38px;
+  padding: 8px 12px;
+  color: #37384b;
+  max-width: 100%;
+}
+.lf {
+  --muted: #676b82;
+  --border: #e6e7ee;
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #f6f7fb;
+  color: #202139;
+  font-size: 14px;
+  letter-spacing: -0.018em;
+}
+.lf * {
+  min-width: 0;
+}
+.lf a {
+  text-decoration: none;
+  color: #6241cf;
+  font-weight: 550;
+}
+.lf a:focus-visible,
+.lf select:focus-visible,
+.lf label:focus-within {
+  outline: 3px solid #926cff;
+  outline-offset: 2px;
+}
+.lf button:disabled {
+  opacity: 0.52;
+}
+.lf button:hover:not(:disabled),
+.lf select:hover {
+  border-color: #9074fa;
+  color: #5736bf;
+}
+.lf .lfPrimary {
+  background: #6444de;
+  color: white;
+  border-color: #6444de;
+  justify-content: center;
+}
+.lf .lfPrimary:hover:not(:disabled) {
+  color: white;
+  background: #4c2dbd;
+}
+.lf svg {
+  width: 17px;
+  height: 17px;
+}
+.lfSide {
+  background: #1a1932;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 16px 22px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+.lf .lfBrand {
+  font-size: 21px;
+  letter-spacing: -0.055em;
+  color: white;
+  font-weight: 700;
+  padding: 0 10px;
+}
+.lfBrand span {
+  color: #bbaaff;
+  margin-left: -5px;
+}
+.lfBrand i,
+.lfFace,
+.lfStats i,
+.lfRunIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.lfBrand i {
+  width: 33px;
+  height: 33px;
+  background: #7957ef;
+  color: white;
+  border-radius: 10px;
+}
+.lfBrand svg,
+.lfStats svg {
+  width: 21px;
+  height: 21px;
+}
+.lfSide > small,
+.lfKicker,
+.lfLabels {
+  font-weight: 650;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lfSide > small {
+  margin: 54px 14px 13px;
+  color: #a5a4c2;
+}
+.lfNav {
+  display: grid;
+  gap: 5px;
+}
+.lfNav a,
+.lfFoot a {
+  padding: 13px 14px;
+  color: #c6c6db;
+  gap: 12px;
+  border-radius: 9px;
+  font-weight: 500;
+}
+.lfNav a:hover,
+.lfFoot a:hover {
+  background: #302d4c;
+  color: white;
+}
+.lfNav a[aria-current] {
+  background: #674be1;
+  color: white;
+}
+.lfNav em {
+  margin-left: auto;
+  font-style: normal;
+  color: white;
+  background: #b42b48;
+  border-radius: 30px;
+  padding: 1px 6px;
+}
+.lfFoot {
+  margin-top: auto;
+}
+.lfFoot p {
+  border-top: 1px solid #3b3855;
+  margin-top: 12px;
+  color: #b1afc9;
+  padding: 18px 12px 0;
+  font-size: 12px;
+}
+.lfBody {
+  width: 100%;
+  margin: 0 auto;
+  max-width: 1550px;
+  padding: 34px clamp(22px, 3vw, 52px) 60px;
+}
+.lf header {
+  justify-content: space-between;
+  margin-bottom: 27px;
+  flex-wrap: wrap;
+  height: auto;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.lfKicker {
+  color: var(--muted);
+}
+.lf h1 {
+  font-size: 32px;
+  letter-spacing: -0.05em;
+  font-weight: 680;
+  margin: 7px 0 0;
+  line-height: 1.18;
+  flex-wrap: wrap;
+  outline: none;
+}
+.lf h2 {
+  font-size: 17px;
+  letter-spacing: -0.034em;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.lfStatus,
+.lf small,
+.lf p {
+  color: var(--muted);
+  font-weight: 450;
+}
+.lfStatus,
+.lf small,
+.lfBack,
+.lf h2 a {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.lfStatus {
+  margin-right: 10px;
+}
+.lfStatus i,
+.lfBadge:before {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  flex: none;
+}
+.lfStatus i {
+  color: #16a775;
+  box-shadow: 0 0 0 4px #def5eb;
+}
+.lfStats,
+.lfGrid,
+.lfStack,
+.lfBoard {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+.lfStats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+.lfStats button,
+.lfPanel,
+.lfTicket {
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 15px;
+  padding: 22px;
+  box-shadow: 0 2px 5px #27214004;
+}
+.lfStats button {
+  color: var(--muted);
+  font-size: 13px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 15px;
+  letter-spacing: -0.015em;
+}
+.lfStats i {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+.lfStats b {
+  display: block;
+  color: #202139;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  margin-top: 3px;
+  font-weight: 670;
+}
+.lf .tint0,
+.lfNew,
+.lfqueued,
+.lfRunIcon {
+  color: #6540cd;
+  background: #efeaff;
+}
+.lf .tint1,
+.lfContacted,
+.lfrunning {
+  color: #235cba;
+  background: #e8f2ff;
+}
+.lf .tint2,
+.lfViewing,
+.lfdone,
+.lfApproved {
+  color: #08765a;
+  background: #dff7ee;
+}
+.lf .tint3,
+.lfApplication {
+  color: #985704;
+  background: #fff1d8;
+}
+.lf .tint4,
+.lffailed {
+  color: #ac3b58;
+  background: #fce8ee;
+}
+.lfClosed {
+  color: #5d6576;
+  background: #f1f3f7;
+}
+.lfGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(255px, 26%);
+}
+.lfPanel h2 a,
+.lfPanel h2 small,
+.lfBooking > svg {
+  margin-left: auto;
+}
+.lfList,
+.lfRuns {
+  padding-inline: 0;
+  overflow: hidden;
+}
+.lfList h2,
+.lfRuns h2,
+.lfList .lfTools {
+  padding-inline: 22px;
+}
+.lfTools {
+  margin: 20px 0 14px;
+  justify-content: space-between;
+}
+.lfTools label {
+  color: #86899f;
+  flex: 1;
+  max-width: 380px;
+}
+.lfTools input {
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  font-weight: 450;
+  background: none;
+  color: #282b40;
+}
+.lfTools input::placeholder {
+  color: #787b90;
+}
+.lfRow {
+  display: grid;
+  grid-template-columns: 1.25fr 1.08fr 0.84fr 0.74fr 16px;
+  gap: 10px;
+  align-items: center;
+  padding: 15px 22px;
+  border-top: 1px solid #efeff4;
+}
+.lf a.lfRow,
+.lf a.lfBooking,
+.lf .lfTimeline a,
+.lfTicket a {
+  color: #36394d;
+  font-weight: 450;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.lf .lfRow:hover,
+.lfBooking:hover,
+.lfRun:hover,
+.lfMessage:hover {
+  background: #f8f7ff;
+}
+.lf .lfLabels {
+  background: #f9f9fc;
+  color: var(--muted);
+  padding-block: 12px;
+  font-size: 10px;
+}
+.lfFace {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 650;
+}
+.lf small {
+  display: block;
+  line-height: 1.5;
+}
+.lf b {
+  font-weight: 640;
+}
+.lfRow small {
+  margin-top: 2px;
+  font-size: 11px;
+}
+.lfRow svg,
+.lfBooking > svg {
+  color: #9496aa;
+}
+.lfBadge {
+  width: fit-content;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0;
+  padding: 5px 9px;
+  border-radius: 40px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.lfTimeline a {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-top: 21px;
+  position: relative;
+  line-height: 1.45;
+}
+.lfTimeline a:hover b {
+  text-decoration: underline;
+}
+.lfDot {
+  background: #8063de;
+  box-shadow: 0 0 0 4px #f2eeff;
+  height: 8px;
+  width: 8px;
+  margin: 5px;
+  flex: none;
+  border-radius: 50%;
+}
+.lfTimeline a:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 40px;
+  height: calc(100% - 19px);
+  border-left: 1px solid var(--border);
+}
+.lfTimeline p {
+  margin: 2px 0;
+  font-size: 12px;
+}
+.lfTimeline small {
+  font-size: 11px;
+}
+.lfEmpty {
+  padding: 40px;
+  text-align: center;
+}
+.lfBoard {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.lfBoard section {
+  background: #ededf5;
+  border-radius: 14px;
+  padding: 10px;
+  min-height: 260px;
+}
+.lfBoard h2 {
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 4px;
+  color: #676880;
+}
+.lfTicket {
+  padding: 11px;
+  margin-top: 14px;
+  border-radius: 11px;
+}
+.lfTicket a {
+  display: block;
+}
+.lfTicket select {
+  margin-top: 12px;
+  width: 100%;
+  font-size: 12px;
+  min-height: 32px;
+  padding: 5px;
+}
+.lfPhoto {
+  background-image: url(/homes.png);
+  background-size: 300% 400%;
+  border-radius: 9px;
+  aspect-ratio: 2;
+  margin-bottom: 12px;
+}
+.lfHome {
+  gap: 20px;
+}
+.lfHome .lfPhoto {
+  width: 36%;
+  margin: 0;
+}
+.lfHome h2 {
+  font-size: 22px;
+  margin: 4px 0;
+}
+.lfHome p {
+  font-size: 13px;
+}
+.lfBrief {
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 11px;
+  background: #f5f3ff;
+  color: #5138ae;
+}
+.lfBrief p {
+  color: #423d5c;
+  margin-top: 8px;
+}
+.lfTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-block: 9px;
+}
+.lfTags span {
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: white;
+}
+.lfStack .lfPanel > p,
+.lfStack .lfPanel > select {
+  margin: 14px 0;
+}
+.lf p.lfLetter,
+.lfMessage p {
+  white-space: pre-line;
+  border-left: 3px solid #ddd5ff;
+  padding-left: 16px;
+  color: #424459;
+}
+.lfBooking,
+.lfMessage {
+  padding: 18px 0;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  gap: 18px;
+}
+.lfBooking .lfPhoto {
+  width: 150px;
+  margin: 0;
+}
+.lfMessage summary {
+  font-weight: 600;
+}
+.lfMessage p {
+  margin: 14px 0;
+}
+.lfRun {
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+}
+.lfRuns h2 {
+  margin-bottom: 18px;
+}
+.lfRun details {
+  flex: 1;
+  font-size: 13px;
+}
+.lfRunIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.lfRun summary > span:nth-child(2) {
+  flex: 1;
+}
+.lfRun small {
+  font-size: 11px;
+  margin-top: 3px;
+}
+.lfAttempts {
+  color: var(--muted);
+  font-size: 12px;
+  padding-right: 10px;
+}
+.lfRun pre {
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  background: #f5f5fa;
+  font-size: 12px;
+  padding: 14px;
+}
+.lfRun details[open] summary {
+  margin-bottom: 15px;
+}
+.lf .lfWarn {
+  padding: 14px;
+  border-radius: 10px;
+  background: #fff0dc;
+  color: #833d0c;
+  margin-bottom: 18px;
+}
+.lfToast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 94vw;
+  width: max-content;
+  z-index: 5;
+  background: #25223d;
+  color: white;
+  border-radius: 12px;
+  padding: 14px 22px;
+  box-shadow: 0 8px 24px #201e3b25;
+  pointer-events: none;
+}
+@media (max-width: 1250px) {
+  .lf {
+    grid-template-columns: 188px minmax(0, 1fr);
+  }
+  .lfStats button {
+    padding: 16px;
+    gap: 10px;
+  }
+  .lfSide {
+    padding-inline: 10px;
+  }
+  .lfGrid {
+    grid-template-columns: minmax(0, 1fr) 238px;
+  }
+  .lfRow {
+    grid-template-columns: 1.2fr 1fr 0.8fr 16px;
+  }
+  .lfRow > span:nth-child(4) {
+    display: none;
+  }
+  .lfBoard {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 1060px) {
+  .lf {
+    display: block;
+  }
+  .lfSide {
+    height: auto;
+    position: static;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+  }
+  .lfFoot {
+    margin: 0;
+    grid-area: 1/2;
+  }
+  .lfNav {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1/-1;
+  }
+  .lfNav a,
+  .lfFoot a {
+    padding: 10px 12px;
+  }
+  .lfSide > small,
+  .lfFoot p,
+  .lfStatus {
+    display: none;
+  }
+  .lfBody {
+    padding: 24px 18px;
+  }
+}
+@media (max-width: 840px) {
+  .lfGrid {
+    grid-template-columns: 1fr;
+  }
+  .lfStats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .lfRow {
+    grid-template-columns: 1.1fr 1.1fr 0.75fr 16px;
+  }
+  .lfBoard {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .lfBody {
+    padding: 20px 12px 60px;
+  }
+  .lfSide {
+    padding: 13px 10px;
+    gap: 10px;
+  }
+  .lfNav {
+    gap: 4px;
+  }
+  .lfNav a {
+    padding: 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .lf .lfBrand {
+    font-size: 18px;
+    padding-left: 4px;
+  }
+  .lfNav a svg {
+    display: none;
+  }
+  .lf h1 {
+    font-size: 25px;
+  }
+  .lf header {
+    margin-bottom: 16px;
+  }
+  .lfRight {
+    gap: 5px;
+  }
+  .lfRight button {
+    display: none;
+  }
+  .lfKicker {
+    font-size: 9px;
+  }
+  .lfStats button {
+    gap: 8px;
+    padding: 12px;
+    font-size: 11px;
+  }
+  .lfStats i {
+    height: 30px;
+    width: 30px;
+    border-radius: 9px;
+  }
+  .lfStats b {
+    font-size: 22px;
+  }
+  .lfStats svg {
+    width: 16px;
+    height: 16px;
+  }
+  .lfPanel:not(.lfList, .lfRuns) {
+    padding: 16px;
+  }
+  .lfRow {
+    padding: 12px;
+    grid-template-columns: 1fr auto 12px;
+    gap: 3px 7px;
+  }
+  .lfRow > span:nth-child(2) {
+    grid-area: 2/1;
+    padding-left: 44px;
+    font-size: 11px;
+  }
+  .lfRow > span:nth-child(3) {
+    grid-area: 1/2/3/3;
+  }
+  .lfRow > svg {
+    grid-area: 1/3/3/4;
+  }
+  .lfLabels {
+    display: none;
+  }
+  .lfList h2,
+  .lfRuns h2,
+  .lfList .lfTools {
+    padding-inline: 12px;
+  }
+  .lfBoard {
+    grid-template-columns: 1fr;
+  }
+  .lfBoard section {
+    min-height: 50px;
+  }
+  .lfTicket .lfPhoto {
+    height: 100px;
+  }
+  .lfRun {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .lfAttempts,
+  .lfRunIcon {
+    display: none;
+  }
+  .lfRun details {
+    flex-basis: 100%;
+  }
+  .lfHome {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .lfHome .lfPhoto {
+    width: 100%;
+    margin: 0 0 12px;
+  }
+  .lfBooking .lfPhoto {
+    width: 70px;
+    flex: none;
+  }
+  .lfBooking {
+    gap: 9px;
+  }
+  .lfBadge {
+    padding: 5px 7px;
+  }
+  .lfTools label {
+    padding-inline: 7px;
+  }
+  .lfTools input {
+    font-size: 12px;
+  }
+  .lfRight .lfPrimary {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .lfRight select {
+    width: 124px;
+  }
+  .lfSide .lfFoot a {
+    font-size: 12px;
+  }
+}
+.lfPath {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.lfPath span {
+  background: #f1edff;
+  color: #5736bf;
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 12px;
+}
+.lf .lfSide > small,
+.lf .lfFoot p {
+  color: #bcbad2;
+}
+.lfStatus.offline i {
+  color: #c43450;
+  box-shadow: none;
+}
+@media (max-width: 840px) {
+  .lfControls {
+    grid-row: 1;
+  }
+  .lfAttempts {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .lfNav a {
+    padding: 7px 4px;
+    font-size: 11px;
+  }
+  .lfNav {
+    justify-content: space-between;
+  }
+  .lfTools select {
+    padding-inline: 5px;
+  }
+  .lfOpen {
+    font-size: 11px;
+  }
+}

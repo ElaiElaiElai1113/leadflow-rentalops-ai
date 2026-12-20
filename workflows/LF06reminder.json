@@ -1,0 +1,54 @@
+{
+  "id": "LF06reminder",
+  "name": "LeadFlow 6 · Check for a reply",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "62d89083-e7f4-5a82-a421-eff3a8a5b3fa",
+      "name": "Receive reminder",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "41a3449d-7d20-56d8-93de-e59a6eb2dc31",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-reminder",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "4cf2f044-6026-50da-b4d7-3af2869e893d",
+      "name": "Check for a reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nconst active=d.stage==='Contacted' && !d.replied && d.due && Date.parse(d.due)<=Date.now();\nreturn {reminder:active ? 'No reply from '+d.tenant+' about '+d.name+'. Review the conversation before following up.' : null};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive reminder": {
+      "main": [
+        [
+          {
+            "node": "Check for a reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

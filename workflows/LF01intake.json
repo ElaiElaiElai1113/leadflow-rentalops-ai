@@ -1,0 +1,54 @@
+{
+  "id": "LF01intake",
+  "name": "LeadFlow 1 · Summarize inquiry",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "87682ece-aadd-51f6-b970-700121ff5892",
+      "name": "Receive intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5fb39b18-a074-55c3-b435-969be11fbd68",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-intake",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "868e37c2-43e2-5f70-86f4-5cd0123556bd",
+      "name": "Summarize inquiry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nconst f = d.preferences;\nconst needs = [f.beds === 0 ? 'studio' : f.beds ? f.beds + ' bedrooms' : '', f.area,\n f.rent != null ? 'up to ₱' + f.rent.toLocaleString('en-US') : '',\n f.pets ? 'pets' : '', f.parking ? 'parking' : ''].filter(Boolean);\nconst summary = d.tenant + ' · ' + d.request + ' · ' + d.name +\n (needs.length ? ' — ' + needs.join(', ') : '');\nreturn {summary};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive intake": {
+      "main": [
+        [
+          {
+            "node": "Summarize inquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

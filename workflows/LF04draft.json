@@ -1,0 +1,54 @@
+{
+  "id": "LF04draft",
+  "name": "LeadFlow 4 · Prepare reply for review",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "68fcdf18-5c4c-5b52-9568-b6c5d74e73bd",
+      "name": "Receive draft",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2b042491-56d9-5c5f-9ed9-15535be071f0",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadflow-draft",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "af62d0d2-9ec1-523e-8d24-4f33d9c9abe7",
+      "name": "Prepare reply for review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {event, data:d} = $input.first().json.body;\nif (!event || !d) throw Error('Missing event');\nconst plan=()=>{\nconst greeting = 'Hi ' + d.tenant.split(' ')[0] + ',';\nconst fact = d.name + ' in ' + d.area + ' rents for ₱' + d.rent.toLocaleString('en-US') + ' per month.';\nconst lines = {Viewing:'What day would you prefer for a viewing?', Details:'What else would you like to know about the home?', 'Lease terms':'The minimum lease is ' + d.lease + ' months. Would this work for you?'};\nreturn {draft:[greeting, fact + ' ' + d.notes, lines[d.request], d.agent].join('\\n\\n')};\n};\nreturn [{json:{event, execution:String($execution.id), ...plan()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive draft": {
+      "main": [
+        [
+          {
+            "node": "Prepare reply for review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
