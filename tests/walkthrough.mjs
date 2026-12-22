@@ -86,7 +86,7 @@ try {
   await wait("Mia Reyes");
   await caption(
     "05   /   CONSENT",
-    "The tenant reviews a fictional profile first. Nothing has been written yet.",
+    "The tenant reviews a sample profile first. Nothing has been written yet.",
   );
   await click("Confirm & save");
   await wait("LEAD-003-MR");
@@ -133,7 +133,7 @@ try {
   await wait("I found 3");
   await caption(
     "10   /   REPLAY",
-    "Try a new search or inspect any tool’s inputs and results. All data in this demo is fictional.",
+    "Try a new search or inspect any tool’s inputs and results. This demo uses sample records.",
   );
   await context.close();
   await p.video().saveAs("evidence/RentalOps-walkthrough.webm");

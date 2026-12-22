@@ -1,6 +1,6 @@
 # LeadFlow + RentalOps
 
-A renter searches fictional Davao listings in RentalOps and confirms interest. The LeadFlow leasing desk tracks the request, assigns an agent, prepares a reply and reserves a viewing. This is a single-user demo for Windows x64. Use synthetic contacts only.
+A renter searches sample Davao listings in RentalOps and confirms interest. The LeadFlow leasing desk tracks the request, assigns an agent, prepares a reply and reserves a viewing. This is a single-user demo for Windows x64. Use synthetic contacts only.
 
 ## Try it locally
 
@@ -38,17 +38,17 @@ Use Ctrl+C to stop the foreground server, or `.\Stop-RentalOps.ps1` for this che
 Start the paired OnboardNow checkout with its local launcher and cloud adapters off. Its operator service listens on port 8260. On Windows you can run `./.venv/Scripts/python.exe start_flows.py` in a separate terminal in place of Docker. It uses the n8n 2.50.16 installation in `.local/runtime` or an adjacent `../OnboardNow/.local/runtime`. Each app keeps its own workflow database and ports. Wait for LeadFlow n8n on 5689, then start `start.py`.
 
 1. Open [Pipeline](http://127.0.0.1:8193/leadflow#Pipeline). Pick an assigned inquiry for an available home. Choose **Won** and confirm. This locks the stage, removes any viewing and clears follow-ups. **Closed** stays separate. The demo does not sign a lease or change property inventory.
-2. Select **Open OnboardNow**. The leasing desk carries over the tenant, property, contact address, owner and conversion date. The tenant link is in [Mailpit](http://127.0.0.1:8127) and the operator page. Use only fictional data.
+2. Select **Open OnboardNow**. The leasing desk carries over the tenant, property, contact address, owner and conversion date. The tenant link is in [Mailpit](http://127.0.0.1:8127) and the operator page. Use only sample data.
 3. Fill out the tenant portal, upload a sample text file and confirm both arrangements. Review and approve the plan as the operator. Verify both confirmations and finish the tasks. After calendar sync, complete the handoff. The LeadFlow detail page refreshes progress automatically.
 
 The stage and outgoing job commit together. The worker checks the n8n result before POSTing to a fixed loopback endpoint. OnboardNow uses the lead reference to create one project and one invitation job in a transaction. Duplicate deliveries reuse the project. Conflicting data is rejected. If OnboardNow is down, restore it and choose **Retry onboarding** after three failed attempts. Retry invitation failures inside OnboardNow. A progress outage does not recreate the project.
 
-Run `node tests/onboarding.mjs` with both apps running to check the journey. The test uses a fresh fictional contact and property combination and leaves the completed case for inspection.
+Run `node tests/onboarding.mjs` with both apps running to check the journey. The test uses a fresh sample contact and property combination and leaves the completed case for inspection.
 
 ## How it works
 
 - React and TypeScript use the same FastAPI server. The chat uses llama.cpp on 127.0.0.1:8194 with Qwen2.5 1.5B Instruct to route free text. Property data, availability, price and lease terms come from PostgreSQL. Suggestions in chat do not reserve slots.
-- The server validates the preview against a fictional contact and property. Node runs the Apps Script handler against local service substitutes. The lead, structured search filters, selected request type and intake event commit together. Private chat transcripts are not stored. Deduplication uses the property and contact.
+- The server validates the preview against a sample contact and property. Node runs the Apps Script handler against local service substitutes. The lead, structured search filters, selected request type and intake event commit together. Private chat transcripts are not stored. Deduplication uses the property and contact.
 - The worker leases events with PostgreSQL row locks. Calls to n8n and Qwen happen outside the transaction. A matching lease is required before recording workflow outputs and dependent jobs together. Failed jobs wait two and four seconds before the next attempt. A manual replay reuses the event ID.
 - The local model summarizes the selected request type and can suggest a short acknowledgement. Only approved openings are used. n8n formats the remaining reply from listing data and a template. A fallback keeps the workflow usable if inference is unavailable.
 - The CRM, calendar, email previews and team inbox are PostgreSQL-backed simulations. A separate contact table and one deal per inquiry keep repeat syncs safe. A reservation must have a unique home and agent for that slot. No real Google, Slack, HubSpot, hosted Supabase or email connection is configured.
@@ -73,7 +73,7 @@ The worker owns scheduling and effects. Each n8n webhook receives an event ID an
 
 ## Verification and recording
 
-Start all local services first. Python tests use a disposable database. Browser checks exercise Chrome and add fictional records. The recorder uses another available Palma contact. Ensure no unresolved failures before recording. Use the Playwright FFmpeg runtime for video capture.
+Start all local services first. Python tests use a disposable database. Browser checks exercise Chrome and add sample records. The recorder uses another available Palma contact. Ensure no unresolved failures before recording. Use the Playwright FFmpeg runtime for video capture.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -83,4 +83,4 @@ node tests/leadflow.mjs
 node tests/record-leadflow.mjs
 ```
 
-The walkthrough is saved in `evidence/LF01/leadflow.webm`. The fictional interiors are AI-generated. Inter, Lucide, llama.cpp, Qwen and all packaged dependencies are third-party components under their own licenses.
+The walkthrough is saved in `evidence/LF01/leadflow.webm`. The sample interiors are AI-generated. Inter, Lucide, llama.cpp, Qwen and all packaged dependencies are third-party components under their own licenses.

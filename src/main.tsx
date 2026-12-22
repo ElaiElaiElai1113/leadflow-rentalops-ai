@@ -664,7 +664,7 @@ function App() {
         <Bot />
         <h2>Try the rental assistant</h2>
         <p>
-          This local demo uses fictional homes and a sample tenant. Keep real
+          This local demo uses sample homes and a sample tenant. Keep real
           contact details out of the chat.
         </p>
         <ol>

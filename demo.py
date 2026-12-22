@@ -1,4 +1,4 @@
-"""Add a few fictional examples through the same endpoints as the two interfaces."""
+"""Add a few examples through the same endpoints as the two interfaces."""
 
 import time
 

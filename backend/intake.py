@@ -1,4 +1,4 @@
-"""Only named fictional contacts may enter the local pipeline."""
+"""Only named sample contacts may enter the local pipeline."""
 
 from psycopg.types.json import Jsonb
 

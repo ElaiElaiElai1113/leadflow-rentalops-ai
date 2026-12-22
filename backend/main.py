@@ -159,7 +159,7 @@ def execute(db, req, tool, trace):
             result.update(
                 profile=PROFILES[req.contact],
                 proposal=proposals[home_id, req.contact],
-                text=f"Save this fictional inquiry for {home['name']} and search preferences to LeadFlow? No messages will be sent.",
+                text=f"Save this sample inquiry for {home['name']} and search preferences to LeadFlow? No messages will be sent.",
             )
         else:
             receipt = (

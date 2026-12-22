@@ -1,4 +1,4 @@
-// Exercise both local apps. Create one fictional tenancy, never change an existing lead.
+// Exercise both local apps. Create one sample tenancy, never change an existing lead.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";

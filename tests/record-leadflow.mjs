@@ -188,7 +188,7 @@ h1{font-size:95px;letter-spacing:-.065em;margin:28px 0 14px}h1 em{font-style:nor
   await f.getByLabel("Search inquiries").fill(ref);
   await cue(
     "10   Verified",
-    "One inquiry, one viewing and a record of each attempt. All data is fictional.",
+    "One inquiry, one viewing and a record of each attempt. The demo uses sample records.",
     4000,
   );
   await p.locator("article").evaluate((e) => {
