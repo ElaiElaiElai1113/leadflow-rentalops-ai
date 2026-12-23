@@ -33,7 +33,7 @@ Use Ctrl+C to stop the foreground server, or `.\Stop-RentalOps.ps1` for this che
 
 ## From Won to a move-in
 
-[Watch the 44-second integration demo](https://portfolio-inky-eight-48.vercel.app/projects/leadflow-onboardnow) · [OnboardNow source](https://github.com/ElaiElaiElai1113/onboardnow)
+[Watch the 44-second integration demo](https://elijahds.vercel.app/projects/leadflow-onboardnow) · [OnboardNow source](https://github.com/ElaiElaiElai1113/onboardnow)
 
 Start the paired OnboardNow checkout with its local launcher and cloud adapters off. Its operator service listens on port 8260. On Windows you can run `./.venv/Scripts/python.exe start_flows.py` in a separate terminal in place of Docker. It uses the n8n 2.50.16 installation in `.local/runtime` or an adjacent `../OnboardNow/.local/runtime`. Each app keeps its own workflow database and ports. Wait for LeadFlow n8n on 5689, then start `start.py`.
 
